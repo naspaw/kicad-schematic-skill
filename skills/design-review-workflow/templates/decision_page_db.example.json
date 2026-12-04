@@ -1,0 +1,53 @@
+{
+ "generated": "2026-01-01",
+ "pdf": "review/check/schematic.pdf",
+ "baseline_per_set_100": 42.0,
+ "footer": "Baseline per board at 100 boards from the BOM; option costs and stock from the distributor on the generated date.",
+ "findings": [
+  {
+   "id": "Q1",
+   "title": "Input connector pin count",
+   "severity": "yellow",
+   "area": "Power input",
+   "sheet": "03_power",
+   "problem": "The note names a 6-pin connector but lists 10 signals (4 x 5V, SCL, SDA, 4 x GND).",
+   "ref": "Each contact is rated 3 A; 8 A needs at least 3 supply contacts and 3 returns.",
+   "options": [
+    {
+     "id": "A",
+     "label": "10-pin, 4 supply + 4 return",
+     "recommended": true,
+     "schematic": "One 10-pin receptacle: 1-4 5V, 5 SCL, 6 SDA, 7-10 GND.",
+     "effect": "12 A contact rating for an 8 A load.",
+     "market": "-",
+     "add": [],
+     "remove": [],
+     "cost_delta": 0.0,
+     "cost_known": true
+    },
+    {
+     "id": "B",
+     "label": "12-pin, 5 supply + 5 return",
+     "recommended": false,
+     "schematic": "Same family, 12 contacts.",
+     "effect": "15 A rating, wider footprint.",
+     "market": "-",
+     "add": [],
+     "remove": [],
+     "cost_delta": 0.05,
+     "cost_known": true
+    }
+   ],
+   "crops": [
+    {
+     "src": "crops/Q1_now.png",
+     "caption": "Page 3, input connector now (red: the pins in question)"
+    },
+    {
+     "src": "crops/Q1_where.png",
+     "caption": "Where on page 3"
+    }
+   ]
+  }
+ ]
+}

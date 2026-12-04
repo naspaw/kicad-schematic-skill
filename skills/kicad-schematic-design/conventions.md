@@ -66,3 +66,24 @@ Spec lines shown in this project: `<to be answered>`
 ## Template pages
 List the pages the designer drew by hand; they override the skill's defaults:
 - `<sheet file>` - what it is the template for
+
+## House preset (designer-validated board, 2026-11)
+
+Use these values for every project that uses this preset (they override the defaults above):
+
+| Item | Value |
+|---|---|
+| Group box | **visible border**: dashed 0.254 mm stroke with **no colour set** (KiCad default = blue), over a **solid yellow-tone fill** (alpha 1); boxes tile the page and share edges. A border in the fill colour disappears - a finding |
+| Fill colours | yellow tones: general 255 229 191 (peach), second type 255 255 194 (pale yellow) |
+| Inner frames (no fill) | 0.508 mm dashed around a sub-block: green = filter group, red = VERIFICATION NEEDED / impedance controlled, default blue = shunts or optional parts |
+| PWR_FLAG block | 0.2 mm dashed frame, text `PWR_FLAG (ERC drivers for the nets on this sheet)` 1 mm, top-left |
+| Group title | function name in capitals (`LC FILTER GROUP`, `3V3 LDO FOR LOGIC ELEMENTS`), Calibri 3.81 mm bold italic, default text colour, **no underline**, top-left inside the box |
+| Note text | 1.0-1.27 mm |
+| Power symbols | rail name as the symbol value, a GND symbol under each part; PWR_FLAG on the rail it drives |
+| Labels | global only where a net leaves the sheet; local labels inside the sheet; junction at every T |
+| Page 1 | coloured block diagram of the system / power flow with dashed zones and short notes, then the sheet blocks |
+| Empty pages | none: a sheet is added when its first group is drawn; placeholder sheets are removed |
+| Connector designator | `CN` |
+| Module nets | `<MODULE>_<level>_<signal>[_<function>]`, see `kicad-system-design` |
+| I/O connectors | JST GH, PX4 pin order (5 V first, GND last); each 5 V pin: ferrite + 10 µF + TVS |
+| Series resistors to connectors | 220 Ω UART / GPIO, 33 Ω SPI, 100 Ω I2C |

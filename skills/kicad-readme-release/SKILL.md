@@ -37,6 +37,14 @@ Step 4 of the design flow (diagram review → schematic → PCB → **README**).
   (e.g. @1 / @100 / @500 / @1000), board total, price source and date,
   "only placed components are included in the price". No stock remarks.
 
+## 3b. Comparison page for release choices
+
+When a release choice needs the designer's pick (what to publish, wording variants, image choices),
+show one page with: the choice, the options side by side (before / after text or image), what changes in
+the published files, and the risk (e.g. private data exposed, a claim that isn't verified). Recommended
+option first; nothing published until the designer picks. Use `design-review-workflow`'s decision page
+template.
+
 ## 4. Privacy scan before any publish (stop and report if anything is found)
 
 - Grep every text file for emails, personal names (other than the license line), nicknames, local paths,

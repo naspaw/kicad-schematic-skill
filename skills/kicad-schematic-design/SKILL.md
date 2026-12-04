@@ -16,6 +16,10 @@ Step 2 of the design flow (diagram review → **schematic** → PCB → README).
 
 Visual reference: `examples/01…10_*.png` (Avoid | Preferred). Compare every page you draw with them.
 
+Script generation: `tools/schgen.py` (generator library), `tools/example_page.py`, and `NOTES.md` - the KiCad 10
+file pitfalls found while generating pages (escaped newlines, silent sheet skips, wire split at pins, rotated
+2-pin pin order, field justification on turned parts). Read `NOTES.md` before generating a page.
+
 ---
 
 ## 1. Drawing procedure (follow in this order for every group)
@@ -62,6 +66,13 @@ Units: G = grid step = 1.27 mm. Every coordinate is a multiple of G.
    stroke colour, its baseline 1 G right and (text height + 1 G) down from the box's top-left corner, so
    it never touches the box line; the 2 G box margin is measured below the title; optional one-line
    note beside it. Indicator LEDs, buttons and other small parts use the "Other" colour.
+   - **Never squeeze (hard rule).** If a group does not fit its box with the clearances below, make the box
+     bigger, move the group to free space on the page, or move it to another page. Never shorten stubs,
+     stack texts, hide a value or put two nets on one wire line to make it fit.
+   - **Minimum clearances:** wire to parallel wire of another net 2 G; wire to a pin it does not connect to
+     2 G; text to any symbol body, wire or other text 1 G (no touching); symbol, text or wire to the group-box
+     border 2 G (1 G for the title); never two nets on one straight wire line (`NOTES.md` 25); wires do not
+     cross group borders - groups connect through labels.
 9. **Notes, tables, graphs.** Inside the box, beside the circuit they explain (section 8). A note sits in a
    white framed box (grey 0.15 mm stroke) placed on grid; KiCad's own line pitch for multi-line text is fine.
 10. **Checks.**
@@ -90,6 +101,10 @@ Units: G = grid step = 1.27 mm. Every coordinate is a multiple of G.
 - One page size for the whole project (A3 default). **Never change the page size, page settings or the
   worksheet (.wks).**
 - Fewer, fuller pages: fill each page with groups; many near-empty pages is a finding.
+- **No empty pages.** Never keep placeholder sheets: a sheet is added when its first group is drawn. When a page
+  is removed, renumber the pages, the page-based references (U301 ...) and the sheet tree, then re-run the checks.
+- **Group borders must be visible**: dashed 0.254 mm in the default colour (blue) over the solid fill; a border
+  drawn in the fill colour vanishes (house preset in `conventions.md`).
 - In a multi-page project the first page shows the system block diagram and the system design parameters
   (rails, currents, interfaces, voltage levels) before any circuit page.
 - Page order follows the system: power input → regulators → main processor / module → onboard
@@ -107,8 +122,9 @@ Units: G = grid step = 1.27 mm. Every coordinate is a multiple of G.
 
 ## 5. Symbols
 
-- Prefer stock library symbols. Imported third-party parts go into **one global import library**, not a
-  per-project local one; check each import (pin numbers vs datasheet, footprint pads, designator letter).
+- Prefer stock library symbols. Imported third-party parts go into **one import library**: global by default;
+  **in the project** (`hardware/lib`, project lib tables with `${KIPRJMOD}`, 3D paths rewritten) when the designer
+  reviews from the KiCad project files or a fresh clone must open complete; check each import (pin numbers vs datasheet, footprint pads, designator letter).
 - Large symbols (module sockets, M.2, DIMM) split by pin range (1-2…99-100, 101-102…199-200, …) into
   units that fit the page at a readable size; connector symbols with odd / even pins side by side, like the
   real part.
@@ -209,9 +225,12 @@ Units: G = grid step = 1.27 mm. Every coordinate is a multiple of G.
 
 - [ ] Overlap check: 0 overlaps (symbols, wires, texts).
 - [ ] ERC: no new errors; netlist diff: only intended changes.
+- [ ] Clearance: `tools/clearance_check.py <root.kicad_sch>` reports 0 in every column (text overlaps, text on
+      wires, items in the 2 G box margin or across a border, wires crossing borders, two nets on one wire line).
 - [ ] Labels: global on ≥ 2 sheets, none dangling, none on connector pins; one spelling per rail.
 - [ ] Every power symbol shows its text; power flags in one corner block.
 - [ ] Every IC pin connected, labelled or X; every TP connected; MP pins match footprints.
 - [ ] Component text per section 7; spec lines as recorded in `conventions.md`.
 - [ ] Page size and worksheet unchanged; plot re-made, previous plot kept; change log updated.
+- [ ] No empty pages; every group box has a visible border.
 - [ ] Page compared with `examples/`; full page shown to the designer.

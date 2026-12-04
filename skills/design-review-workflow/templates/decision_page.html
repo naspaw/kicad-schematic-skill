@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Decision page template (one page per day for open decisions). Replace every {{...}}.
+     Show only current questions; move answered ones to "Previous". Picks can be saved with a note
+     (in a static page: the designer answers in chat; with a shared database: buttons write the pick). -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Board}} Decisions {{Date}}</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--card:#f6f8fa;--rec:#2e7d32;--acc:#1565c0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--card:#151b23}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--card:#151b23}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.strip{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;font-weight:600;z-index:1}
+.q{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:16px 0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.opt{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--card)}
+.opt.rec{border:2px solid var(--rec)}.badge{color:var(--rec);font-weight:700}
+img{max-width:100%;height:auto;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.mut{color:var(--mut)}details{margin-top:24px}
+</style></head><body>
+<div class="strip">Decided {{k}} / {{n}} &middot; running cost change per board @100: {{+x.xx USD}}</div>
+<main>
+<h1>{{Board}} &mdash; open decisions {{Date DD-MM-YYYY}}</h1>
+
+<div class="q">
+  <h3>{{ID}} &mdash; {{question}} &middot; {{sheet / ref / net}}</h3>
+  <p><b>Now:</b> {{what is built now}}</p>
+  <img alt="marked crop of the spot" src="{{crop.png}}">
+  <div class="opts">
+    <div class="opt rec"><span class="badge">A &mdash; recommended</span>
+      <p><b>Change:</b> {{exact change}}<br><b>Effect:</b> {{what it does}}<br>
+      <b>Parts:</b> +{{added}} / &minus;{{removed}} (stock {{n}}, {{price @100}})<br>
+      <b>Cost per board @100:</b> {{+/- USD}}<br><b>Risk:</b> {{in numbers}}</p></div>
+    <div class="opt"><b>B</b><p>{{same fields}}</p></div>
+    <div class="opt"><b>C</b><p>{{same fields}}</p></div>
+  </div>
+  <p class="mut">Default until answered: {{current design}}. Pick + note: {{answer field or "reply in chat"}}</p>
+</div>
+
+<h2>Part comparison (when the decision is a part choice)</h2>
+<table><tr><th>Option</th><th>Key specs</th><th>Loss at operating point</th><th>Package</th><th>Stock</th><th>Price @1 / @100 / @1000</th><th>Source, date</th></tr>
+<tr><td>{{MPN}} (recommended)</td><td>{{V, I, R, ...}}</td><td>{{W at x A}}</td><td>{{pkg}}</td><td>{{n}}</td><td>{{prices}}</td><td>{{distributor, DD-MM-YYYY}}</td></tr></table>
+
+<h2>Applied record</h2>
+<table><tr><th>ID</th><th>Pick</th><th>Applied</th><th>Check</th></tr>
+<tr><td>{{ID}}</td><td>{{A}}</td><td>{{date, files}}</td><td>{{ERC / netlist diff}}</td></tr></table>
+
+<details><summary>Previous decisions</summary><p>{{answered questions, newest first}}</p></details>
+</main></body></html>

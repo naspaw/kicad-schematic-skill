@@ -1,0 +1,253 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one work column of decision cards under a sticky summary strip; each card opens into options + evidence. Board-room feel of an EDA review: cool solder-mask neutrals, copper accent. */
+:root {
+  --bg: #f3f5f6; --surface: #ffffff; --sunk: #e8edef; --line: #d3dade; --fg: #17222a; --muted: #5a6872;
+  --accent: #b5651d; --accent-ink: #ffffff; --link: #1d5f8c;
+  --crit: #b3261e; --crit-bg: #fbe9e7; --warn: #a65c00; --warn-bg: #fdf0dc; --check: #7a6a00; --check-bg: #f7f1cf;
+  --ok: #1f7a3f; --ok-bg: #e3f3e8; --info: #1d5f8c; --info-bg: #e2eef7;
+  --font-display: "Archivo", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11171b; --surface: #182127; --sunk: #0d1316; --line: #2b3840; --fg: #e3eaee; --muted: #93a3ad;
+  --accent: #e08a3c; --accent-ink: #1a0f05; --link: #7fbfe8;
+  --crit: #ff8a80; --crit-bg: #3a1714; --warn: #f2b45e; --warn-bg: #36260d; --check: #e2cf62; --check-bg: #2f2a0c;
+  --ok: #6fd18f; --ok-bg: #12301d; --info: #7fbfe8; --info-bg: #10283a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11171b; --surface: #182127; --sunk: #0d1316; --line: #2b3840; --fg: #e3eaee; --muted: #93a3ad;
+  --accent: #e08a3c; --accent-ink: #1a0f05; --link: #7fbfe8;
+  --crit: #ff8a80; --crit-bg: #3a1714; --warn: #f2b45e; --warn-bg: #36260d; --check: #e2cf62; --check-bg: #2f2a0c;
+  --ok: #6fd18f; --ok-bg: #12301d; --info: #7fbfe8; --info-bg: #10283a; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { padding-block: 28px 8px }
+h1 { font: 700 clamp(26px, 4vw, 36px)/1.1 var(--font-display); margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance }
+.lede { color: var(--muted); max-width: 70ch; margin: 0 }
+.strip { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.strip .wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding-block: 10px }
+.stat { display: flex; flex-direction: column; min-width: 0 }
+.stat b { font: 600 20px/1.1 var(--font-display); font-variant-numeric: tabular-nums }
+.stat span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto }
+.chip { font: 500 13px var(--font-body); border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 999px; padding: 4px 11px; cursor: pointer }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg) }
+.chip:focus-visible, button:focus-visible, textarea:focus-visible, .opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px }
+.notice { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--info-bg); color: var(--info); font-size: 14px }
+main { padding-block: 18px 60px; display: grid; gap: 12px }
+.group-title { font: 600 13px var(--font-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 2px }
+details.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0 }
+details.card > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 14px }
+details.card > summary::-webkit-details-marker { display: none }
+.id { font: 500 13px var(--font-mono); padding: 3px 7px; border-radius: 6px; white-space: nowrap }
+.sev-red .id { background: var(--crit-bg); color: var(--crit) } .sev-orange .id { background: var(--warn-bg); color: var(--warn) }
+.sev-yellow .id { background: var(--check-bg); color: var(--check) } .sev-ok .id { background: var(--ok-bg); color: var(--ok) }
+.title { font: 600 16px/1.3 var(--font-display); min-width: 0 }
+.where { grid-column: 2; color: var(--muted); font-size: 13px }
+.status { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--line); color: var(--muted) }
+.status.decided { background: var(--info-bg); color: var(--info); border-color: transparent }
+.status.applied { background: var(--ok-bg); color: var(--ok); border-color: transparent }
+.body { padding: 0 14px 16px; display: grid; gap: 14px; min-width: 0 }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.facts div { background: var(--sunk); border-radius: 8px; padding: 10px 12px; min-width: 0 }
+.facts h4, .sub { font: 600 11px var(--font-body); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 4px }
+.facts p { margin: 0; font-size: 14px }
+.crops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px }
+figure { margin: 0 } figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; display: block }
+.sketch { background: var(--sunk); border-radius: 8px; padding: 6px; margin-top: 6px; overflow-x: auto; }
+.sketch svg { display: block; width: 100%; max-width: 420px; min-width: 260px; height: auto; }
+.sk .w { stroke: var(--fg); stroke-width: 1.6; fill: none } .sk .wn { stroke: var(--accent); stroke-width: 2; fill: none } .sk .wb { stroke: var(--crit); stroke-width: 2; fill: none }
+.sk .bx { fill: var(--surface); stroke: var(--fg); stroke-width: 1.3 } .sk .bn { fill: var(--surface); stroke: var(--accent); stroke-width: 2 } .sk .bo { fill: var(--crit-bg); stroke: var(--crit); stroke-width: 1.3; stroke-dasharray: 4 3 }
+.sk .g { stroke: var(--fg); stroke-width: 1.5; fill: none }
+.sk text { font-family: var(--font-mono); font-size: 10.5px } .sk .t { fill: var(--fg) } .sk .ts { fill: var(--muted); font-size: 9.5px } .sk .tn { fill: var(--accent); font-weight: 600 } .sk .tb { fill: var(--crit); font-weight: 600 }
+figure figcaption { font-size: 12px; color: var(--muted); margin-top: 4px }
+.opts { display: grid; gap: 8px }
+.opt { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; background: var(--surface); min-width: 0 }
+.opt.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent) }
+.opt input { margin-top: 4px; accent-color: var(--accent) }
+.opt .lbl { font-weight: 600 } .rec { font-size: 11px; font-weight: 600; color: var(--ok); background: var(--ok-bg); border-radius: 4px; padding: 1px 6px; margin-left: 6px; white-space: nowrap }
+.delta { font: 500 14px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right }
+.delta.plus { color: var(--warn) } .delta.minus { color: var(--ok) }
+.opt .more { grid-column: 2 / 4; display: grid; gap: 6px; font-size: 13.5px; color: var(--fg); min-width: 0 }
+.opt .more p { margin: 0 } .opt .more b { color: var(--muted); font-weight: 600 }
+.parts { overflow-x: auto } .parts table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums }
+.parts th, .parts td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); white-space: nowrap }
+.parts th { font-weight: 600; color: var(--muted) } .parts td.mono { font-family: var(--font-mono) }
+.parts td.low { color: var(--crit); font-weight: 600 }
+textarea { width: 100%; min-height: 70px; font: 14px var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; resize: vertical }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+button.save { font: 600 14px var(--font-body); background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer }
+button.save:disabled { opacity: .5; cursor: default }
+button.ghost { font: 500 13px var(--font-body); background: none; color: var(--link); border: 0; cursor: pointer; padding: 4px 0 }
+.saved { font-size: 13px; color: var(--muted) }
+.applied-box { border: 1px solid var(--ok); background: var(--ok-bg); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; min-width: 0 }
+.applied-box h4 { margin: 0; font: 600 13px var(--font-body); color: var(--ok) }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .ba div { min-width: 0 } .ba p { margin: 0; font-size: 13.5px }
+footer { color: var(--muted); font-size: 13px; padding-block: 0 40px }
+@media (max-width: 640px) { .facts, .ba { grid-template-columns: 1fr } .filters { margin-left: 0 } details.card > summary { grid-template-columns: auto 1fr } .status { grid-column: 1 / 3; justify-self: start } }
+@media (prefers-reduced-motion: no-preference) { details.card[open] .body { animation: open .18s ease-out } @keyframes open { from { opacity: .4; transform: translateY(-3px) } } }
+</style>
+
+<header class="top"><div class="wrap">
+  <h1>__TITLE__</h1>
+  <p class="lede">__INTRO__</p>
+  <p class="notice" id="notice" hidden></p>
+</div></header>
+
+<div class="strip"><div class="wrap">
+  <div class="stat"><b id="s-decided">0 / 0</b><span>decided</span></div>
+  <div class="stat"><b id="s-applied">0</b><span>applied</span></div>
+  <div class="stat"><b id="s-cost">-</b><span>per board @100, with choices</span></div>
+  <div class="stat"><b id="s-risk">0</b><span>chosen parts short</span></div>
+  <div class="filters" role="group" aria-label="Filter">
+    <button class="chip" data-f="all" aria-pressed="false">All</button>
+    <button class="chip" data-f="open" aria-pressed="true">Open</button>
+    <button class="chip" data-f="decided" aria-pressed="false">Decided</button>
+    <button class="chip" data-f="applied" aria-pressed="false">Applied</button>
+  </div>
+</div></div>
+
+<main class="wrap" id="list" aria-live="polite"></main>
+<footer class="wrap" id="foot"></footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const SEV = { red: "Won't work as drawn", orange: 'Differs from datasheet / reference', yellow: 'Check / decide', ok: 'Checked' };
+  const GROUPS = [['Differs from datasheet / reference', f => f.severity === 'orange' || f.severity === 'red'], ['Check or decide', f => f.severity === 'yellow']];
+  const state = { decisions: {}, applied: {}, filter: 'open', drafts: {} };
+  let db = null;
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const money = (x, sign) => x == null ? '-' : (sign && x > 0 ? '+' : sign && x < 0 ? '−' : '') + '$' + Math.abs(x).toFixed(Math.abs(x) < 1 ? 2 : 2);
+  const n = x => x == null ? '-' : Number(x).toLocaleString('en-US');
+
+  function chosenOpt(f) {
+    const d = state.drafts[f.id]?.choice ?? state.decisions[f.id]?.choice;
+    return f.options.find(o => o.id === d) || null;
+  }
+  function statusOf(f) {
+    if (state.applied[f.id]) return 'applied';
+    if (state.decisions[f.id]?.choice) return 'decided';
+    return 'open';
+  }
+
+  function partsTable(o) {
+    const rows = [...o.add.filter(p => p.qty).map(p => ['add', p]), ...o.remove.map(p => ['remove', p])];
+    if (!rows.length) return '';
+    return `<div class="parts"><table><thead><tr><th></th><th>Part</th><th>Qty/board</th><th>Unit @100 pcs</th><th>Stock (authorized)</th></tr></thead><tbody>${
+      rows.map(([k, p]) => `<tr><td>${k === 'add' ? '+' : '−'}</td><td class="mono">${esc(p.mpn)}</td><td>${p.qty}</td><td>${p.unit == null ? '-' : '$' + p.unit.toFixed(p.unit < 1 ? 4 : 2)}${p.src ? ' · ' + esc(p.src) : ''}</td><td class="${k === 'add' && !p.enough ? 'low' : ''}">${n(p.stock)} · ${esc(p.where)}</td></tr>`).join('')
+    }</tbody></table></div>`;
+  }
+
+  function card(f) {
+    const st = statusOf(f), dec = state.decisions[f.id] || {}, ap = state.applied[f.id];
+    const draft = state.drafts[f.id] || {};
+    const choice = draft.choice ?? dec.choice ?? '';
+    const note = draft.note ?? dec.note ?? '';
+    const dirty = (draft.choice !== undefined && draft.choice !== dec.choice) || (draft.note !== undefined && draft.note !== (dec.note || ''));
+    const opts = f.options.map(o => `
+      <label class="opt ${choice === o.id ? 'chosen' : ''}">
+        <input type="radio" name="opt-${esc(f.id)}" id="opt-${esc(f.id)}-${o.id}" value="${o.id}" ${choice === o.id ? 'checked' : ''}>
+        <span class="lbl">${o.id}. ${esc(o.label)}${o.recommended ? '<span class="rec">Recommended</span>' : ''}</span>
+        <span class="delta ${o.cost_delta > 0.005 ? 'plus' : o.cost_delta < -0.005 ? 'minus' : ''}">${Math.abs(o.cost_delta) < 0.005 ? '±$0' : money(o.cost_delta, true)}<br><small style="color:var(--muted)">per board</small></span>
+        <span class="more">
+          <p><b>Schematic:</b> ${esc(o.schematic)}</p>
+          ${o.effect && o.effect !== '-' ? `<p><b>Effect:</b> ${esc(o.effect)}</p>` : ''}
+          ${o.market && o.market !== '-' ? `<p><b>Market:</b> ${esc(o.market)}</p>` : ''}
+          ${o.sketch ? `<div class="sketch">${o.sketch}</div>` : ''}
+          ${partsTable(o)}
+        </span>
+      </label>`).join('');
+    const applied = ap ? `<div class="applied-box"><h4>Applied ${esc(ap.date || '')} · option ${esc(ap.choice || '')}</h4>
+        ${ap.summary ? `<p style="margin:0">${esc(ap.summary)}</p>` : ''}
+        <div class="ba"><div><div class="sub">Previous</div><p>${esc(ap.before || '-')}</p></div><div><div class="sub">Final</div><p>${esc(ap.after || '-')}</p></div></div>
+        ${ap.check ? `<p style="margin:0;font-size:13px"><b>Check:</b> ${esc(ap.check)}</p>` : ''}</div>` : '';
+    return `<details class="card sev-${f.severity}" id="card-${esc(f.id)}" data-id="${esc(f.id)}" ${state.open?.has(f.id) ? 'open' : ''}>
+      <summary><span class="id">${esc(f.id)}</span><span class="title">${esc(f.title)}</span>
+        <span class="status ${st}">${st === 'open' ? 'Open' : st === 'decided' ? 'Decided ' + esc(dec.choice) : 'Applied'}</span>
+        <span class="where">${esc(SEV[f.severity] || '')} · ${esc(f.area)} · ${esc(f.sheet)}</span></summary>
+      <div class="body">
+        ${applied}
+        <div class="facts"><div><h4>Problem</h4><p>${esc(f.problem)}</p></div><div><h4>Datasheet / reference</h4><p>${esc(f.ref)}</p></div></div>
+        ${(f.crops || (f.image ? [{src: f.image, caption: `${D.pdf}, page ${f.pdf_page}. Red: current schematic. Blue: reference.`}] : [])).length ? `<div class="crops">${
+          (f.crops || [{src: f.image, caption: `${D.pdf}, page ${f.pdf_page}. Red: current schematic. Blue: reference.`}]).map(c =>
+            `<figure><a href="${esc(c.src)}" target="_blank" rel="noopener"><img src="${esc(c.src)}" alt="${esc(f.id)}: ${esc(c.caption)}" loading="lazy"></a><figcaption>${esc(c.caption)}</figcaption></figure>`).join('')}</div>` : ''}
+        <div><div class="sub">Options</div><div class="opts">${opts}</div></div>
+        <div><label class="sub" for="note-${esc(f.id)}">Your notes</label>
+          <textarea id="note-${esc(f.id)}" placeholder="Anything Claude should know: a different part, a constraint, a question.">${esc(note)}</textarea></div>
+        <div class="actions"><button class="save" ${!db || !dirty ? 'disabled' : ''}>Save decision</button>
+          ${choice ? `<button class="ghost clear">Clear choice</button>` : ''}
+          <span class="saved">${dec.updated ? 'Saved ' + new Date(dec.updated).toLocaleString() : 'Not saved yet'}${dirty ? ' · unsaved changes' : ''}</span></div>
+      </div></details>`;
+  }
+
+  function render() {
+    state.open = new Set([...document.querySelectorAll('details.card[open]')].map(d => d.dataset.id));
+    const list = $('#list'), F = D.findings;
+    let html = '';
+    for (const [name, test] of GROUPS) {
+      const items = F.filter(test).filter(f => state.filter === 'all' || statusOf(f) === state.filter);
+      if (!items.length) continue;
+      html += `<h2 class="group-title">${name}</h2>` + items.map(card).join('');
+    }
+    list.innerHTML = html || '<p class="lede">Nothing in this view.</p>';
+    const decided = F.filter(f => state.decisions[f.id]?.choice).length;
+    $('#s-decided').textContent = `${decided} / ${F.length}`;
+    $('#s-applied').textContent = F.filter(f => state.applied[f.id]).length;
+    let cost = D.baseline_per_set_100, short = 0;
+    for (const f of F) { const o = chosenOpt(f); if (o) { cost += o.cost_delta; short += o.add.filter(p => p.qty && !p.enough).length } }
+    $('#s-cost').textContent = '$' + cost.toFixed(2);
+    $('#s-risk').textContent = short;
+    $('#foot').innerHTML = esc(D.footer || '');
+  }
+
+  document.addEventListener('change', e => {
+    const c = e.target.closest('details.card'); if (!c) return;
+    if (e.target.type === 'radio') { (state.drafts[c.dataset.id] ||= {}).choice = e.target.value; render(); }
+  });
+  document.addEventListener('input', e => {
+    const c = e.target.closest('details.card'); if (!c || e.target.tagName !== 'TEXTAREA') return;
+    (state.drafts[c.dataset.id] ||= {}).note = e.target.value;
+    const b = c.querySelector('button.save'); if (b && db) b.disabled = false;
+    try { localStorage.setItem('draft-' + c.dataset.id, e.target.value) } catch (_) {}
+  });
+  document.addEventListener('click', async e => {
+    const chip = e.target.closest('.chip');
+    if (chip) { state.filter = chip.dataset.f; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === chip)); render(); return; }
+    const c = e.target.closest('details.card'); if (!c) return;
+    const id = c.dataset.id;
+    if (e.target.closest('button.clear')) { state.drafts[id] = { ...(state.drafts[id] || {}), choice: '' }; render(); return; }
+    if (e.target.closest('button.save') && db) {
+      const b = e.target.closest('button.save'); b.disabled = true; b.textContent = 'Saving…';
+      const prev = state.decisions[id] || {};
+      const body = { choice: state.drafts[id]?.choice ?? prev.choice ?? '', note: state.drafts[id]?.note ?? prev.note ?? '', updated: new Date().toISOString() };
+      try {
+        await db.collection('decisions').doc(id).set(body);
+        state.decisions[id] = body; delete state.drafts[id];
+        try { localStorage.removeItem('draft-' + id) } catch (_) {}
+        render();
+      } catch (err) { b.disabled = false; b.textContent = 'Save decision'; showNotice('Could not save: ' + (err?.message || err?.code || 'unknown error') + '. Your text is still in the box.'); }
+    }
+  });
+  function showNotice(t) { const n = $('#notice'); n.textContent = t; n.hidden = !t; }
+
+  for (const f of D.findings) { try { const v = localStorage.getItem('draft-' + f.id); if (v) (state.drafts[f.id] = {}).note = v } catch (_) {} }
+  render();
+
+  (async () => {
+    db = await window.claude?.use?.('db').catch(() => null) ?? null;
+    if (!db) { showNotice('Saving is not available in this view. You can read everything; open the page signed in to claude.ai to save decisions.'); render(); return; }
+    db.collection('decisions').onSnapshot(s => { state.decisions = {}; s.docs.forEach(d => state.decisions[d.id] = d.data()); render(); },
+      e => showNotice('Live updates stopped: ' + (e?.code || 'error') + '. Reload the page.'));
+    db.collection('applied').onSnapshot(s => { state.applied = {}; s.docs.forEach(d => state.applied[d.id] = d.data()); render(); }, () => {});
+    render();
+  })();
+})();
+</script>

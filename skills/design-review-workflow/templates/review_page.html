@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Review page template (one per batch). Replace every {{...}}; repeat the .card block per finding.
+     Crops: NOW = current plot with red marks; FIX = plotted from a scratch copy with the fix applied,
+     green marks; REF = datasheet / reference figure, blue frame. Nothing is applied until the OK. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Board}} Review {{Date}}</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--mut:#59636e;--line:#d1d9e0;--card:#f6f8fa;--red:#c62828;--green:#2e7d32;--blue:#1565c0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--card:#151b23}}
+:root[data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3;--mut:#9198a1;--line:#3d444d;--card:#151b23}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,Segoe UI,Arial,sans-serif;margin:0;padding:16px}
+main{max-width:1100px;margin:0 auto}h2{border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.now{color:var(--red);font-weight:600}.fix{color:var(--green);font-weight:600}.ref{color:var(--blue);font-weight:600}
+img{max-width:100%;height:auto;border:1px solid var(--line);background:#fff}
+.rec{border-left:4px solid var(--green);padding-left:10px}.mut{color:var(--mut)}.decided{border-left:4px solid var(--blue)}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+</style></head><body><main>
+<h1>{{Board}} &mdash; {{Batch title}}</h1>
+<p class="mut">{{Date DD-MM-YYYY}} &middot; files <code>{{folder}}</code> &middot; backup <code>{{backup path}}</code> &middot; <b>nothing applied yet</b></p>
+
+<h2>1. Findings</h2>
+<div class="card">
+  <h3>{{ID}} &mdash; {{short title}} &middot; {{sheet}} &middot; {{ref / pin}} &middot; {{net}}</h3>
+  <p>{{Cause in one or two lines.}}</p>
+  <div class="trio">
+    <div><span class="now">NOW</span><br><img alt="current state" src="{{now.png}}"></div>
+    <div><span class="fix">FIX</span> (plotted from a scratch copy)<br><img alt="proposed fix" src="{{fix.png}}"></div>
+    <div><span class="ref">DATASHEET / REFERENCE</span><br><img alt="reference figure" src="{{ref.png}}"><br>{{datasheet line, page}}</div>
+  </div>
+  <p class="rec"><b>Recommend:</b> {{option and why}} &middot; check on the copy: {{ERC / netlist diff result}}</p>
+</div>
+<!-- After the answer: add class "decided" and a line "DECIDED {{date}}: {{pick}}". -->
+
+<h2>2. Grouped results</h2>
+<table><tr><th>Type</th><th>Count</th><th>What / where</th><th>Who decides</th></tr>
+<tr><td>{{warning type}}</td><td>{{n}}</td><td>{{refs, sheets}}</td><td>{{designer / Claude}}</td></tr></table>
+
+<h2>3. Designer's notes &mdash; explain-back</h2>
+<table><tr><th>#</th><th>Note</th><th>What I understood</th><th>What I would do</th><th>Where</th><th>Status</th></tr>
+<tr><td>{{n}}</td><td>{{note}}</td><td>{{reading}}</td><td>{{plan}}</td><td>{{sheet / ref}}</td><td>{{open / done in file}}</td></tr></table>
+
+<h2>4. What I need from you</h2>
+<ul><li><b>{{ID}}:</b> (a) {{default}} / (b) {{alternative}}</li></ul>
+</main></body></html>

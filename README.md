@@ -69,6 +69,8 @@ netlist and datasheets.
 | ![Group boxes](skills/kicad-schematic-design/examples/07_group-boxes.png) | ![Merge pages](skills/kicad-schematic-design/examples/08_merge-pages.png) |
 | ![Notes and warnings](skills/kicad-schematic-design/examples/09_notes-and-warnings.png) | ![Property fields](skills/kicad-schematic-design/examples/10_property-fields.png) |
 
+**Generating pages by script:** `skills/kicad-schematic-design/tools/schgen.py` builds KiCad 10 pages in the family style (wire split at pins, short guard, auto junctions, overlap check); `NOTES.md` lists the file pitfalls found on the way.
+
 ### 3. kicad-pcb-check
 
 **What it does:** step-by-step PCB checks before ordering, on a copy of the board, plus board images for documentation.
@@ -97,7 +99,20 @@ netlist and datasheets.
 **Key rules:**
 - Questions as option cards: now → alternative → risks in numbers → (a) / (b), one recommended, with a marked page.
 - Show first; apply, commit or publish only on the designer's own typed OK.
-- Back up before every change; short status notes on long runs; report mistakes honestly.
+- Back up before every change; report mistakes honestly.
+- Long runs: a short status at least every 5 minutes (done / running / blockers), timeouts on long commands, a notification when you are needed.
+
+### 6. kicad-system-design (system and board level)
+
+**What it does:** the rules above the single page: system documents, board partition and links, and a generated check package.
+**When it triggers:** starting a board or system, and before a schematic review is called done.
+**Example:** "Is everything I asked for in the design?"
+**Key rules:**
+- The designer's diagram quoted verbatim in `system_spec.md`; `SYSTEM_DESIGN.md` with decision log and open risks.
+- `tools/make_check.py` writes the requirements trace (netlist PASS / FAIL per instruction), rails, signals and parts diff.
+- Board reviews by severity (🔴 / 🟠 / 🟡), datasheet checks that pass, worst-case thermal, questions.
+- Module net naming, diff-pair net classes, PX4 connector order, per-pin 5 V filters, Ioff buffers against back-powering.
+- The house drawing preset (validated board) is at the end of `kicad-schematic-design/conventions.md`.
 
 ## How to check it works
 
